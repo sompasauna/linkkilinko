@@ -780,6 +780,7 @@ func previewMetadataLines(urls []moderation.URL, metadata []preview.Metadata) st
 			lines.WriteString(urls[index].Target)
 			lines.WriteByte('\n')
 		}
+		item = item.ForDisplay()
 		for _, value := range []string{item.SiteName, item.Title, item.Description} {
 			if strings.TrimSpace(value) != "" {
 				lines.WriteString(strings.TrimSpace(value))

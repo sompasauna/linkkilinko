@@ -371,6 +371,17 @@ Metadata reply template:
 For multiple URLs, the URL-and-metadata block repeats for each URL in original
 order, separated by a blank line.
 
+Quoted metadata is cleaned before rendering:
+
+1. Facebook engagement counters such as `24K views · 744 reactions |` are
+   removed from titles on Facebook hosts.
+2. When the title contains the description, the description is omitted; when
+   the description contains the title, the title is omitted.
+3. Hashtags and `@mentions` in page text get an invisible word joiner after the
+   `#` or `@`, so third-party text cannot create Telegram hashtag searches or
+   mention chat members. An `@` inside a word, such as in an email address,
+   is left unchanged.
+
 No-metadata notice:
 
 > Linkistä ei ollut saatavilla esikatselutietoa. Voit lähettää linkin uudelleen,
