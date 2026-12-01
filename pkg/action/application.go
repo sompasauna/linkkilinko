@@ -416,7 +416,7 @@ func (a *Application) moderatePreviewTraced(ctx context.Context, input moderatio
 		plan.Params = map[string]string{
 			placeholderSender:   input.SenderName,
 			placeholderURL:      urls[0].Target,
-			placeholderMetadata: previewMetadataLines(previews),
+			placeholderMetadata: previewMetadataLines(urls, previews),
 		}
 		trace.recordMessageOutcome(outcomeReplace, "link-preview")
 	case !useful:
@@ -766,17 +766,28 @@ func messageText(in moderation.Input) string {
 	return in.Caption
 }
 
-func previewMetadataLines(metadata []preview.Metadata) string {
-	var b strings.Builder
-	for _, item := range metadata {
+// previewMetadataLines renders one block per URL: the URL itself followed by
+// its metadata lines. Leading each block with the URL keeps the reply
+// meaningful even if the sender later deletes the original message, which the
+// Bot API never reports to the bot.
+func previewMetadataLines(urls []moderation.URL, metadata []preview.Metadata) string {
+	var lines strings.Builder
+	for index, item := range metadata {
+		if index > 0 {
+			lines.WriteByte('\n')
+		}
+		if index < len(urls) {
+			lines.WriteString(urls[index].Target)
+			lines.WriteByte('\n')
+		}
 		for _, value := range []string{item.SiteName, item.Title, item.Description} {
 			if strings.TrimSpace(value) != "" {
-				b.WriteString(strings.TrimSpace(value))
-				b.WriteByte('\n')
+				lines.WriteString(strings.TrimSpace(value))
+				lines.WriteByte('\n')
 			}
 		}
 	}
-	return strings.TrimSpace(b.String())
+	return strings.TrimSpace(lines.String())
 }
 
 func truncateRunes(value string, limit int) string {

@@ -76,6 +76,8 @@ func (f fakeNotice) Render(key string, params map[string]string) string {
 		return "preview missing notice"
 	case moderation.NoticeGoogleWrapper:
 		return params["content"]
+	case moderation.NoticePreviewEnriched:
+		return params["sender"] + " lähetti:\n" + params["metadata"]
 	default:
 		return "notice"
 	}
@@ -520,6 +522,12 @@ func TestDisabledPreviewKeepsOriginalAndRepliesWithMetadata(t *testing.T) {
 	}
 	if len(tc.repliedTo) != 1 {
 		t.Fatalf("metadata replies = %d, want 1", len(tc.repliedTo))
+	}
+	// The reply must stand alone: the sender may delete the original, and the
+	// Bot API never reports that, so the URL has to travel with the metadata.
+	want := testURL + "\n" + testPageTitle
+	if text := tc.sentCalled[0].text; !strings.Contains(text, want) {
+		t.Fatalf("metadata reply = %q, want URL followed by metadata %q", text, want)
 	}
 }
 

@@ -129,3 +129,25 @@ func writeOverride(t *testing.T, content string) string {
 	}
 	return path
 }
+
+const testSender = "@kayttaja"
+
+func TestPreviewEnrichedNamesSenderAndCarriesMetadata(t *testing.T) {
+	t.Parallel()
+	catalog, err := notice.Load("fi")
+	if err != nil {
+		t.Fatalf("load fi: %v", err)
+	}
+	const metadata = "https://example.test/page\nPage title"
+	rendered := catalog.Render(moderation.NoticePreviewEnriched, map[string]string{
+		"sender":   testSender,
+		"url":      "https://example.test/page",
+		"metadata": metadata,
+	})
+	if !strings.Contains(rendered, testSender) {
+		t.Fatalf("enriched reply must name the sender so it stands alone: %q", rendered)
+	}
+	if !strings.Contains(rendered, metadata) {
+		t.Fatalf("enriched reply must carry the URL and metadata block: %q", rendered)
+	}
+}

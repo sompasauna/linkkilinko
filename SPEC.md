@@ -348,7 +348,9 @@ This stage applies only to link-only messages after tracked-link rewriting.
 
 1. Probe each URL through the metadata subsystem.
 2. If the user explicitly disabled Telegram previews and useful metadata is
-   available, keep the original and reply to it with only the fetched metadata.
+   available, keep the original and reply to it with the sender, the URL, and
+   the fetched metadata. The reply must stand on its own because the Bot API
+   does not tell the bot when a member deletes their original message.
 3. If a successful, definitive probe finds no useful metadata, delete the
    original and post the explanatory-text notice.
 4. If useful metadata is available and the preview was not explicitly disabled,
@@ -360,9 +362,14 @@ This stage applies only to link-only messages after tracked-link rewriting.
 
 Metadata reply template:
 
+> Käyttäjä {sender} lähetti:
+> {url}
 > {site name, when available}
 > {title}
 > {description, when available}
+
+For multiple URLs, the URL-and-metadata block repeats for each URL in original
+order, separated by a blank line.
 
 No-metadata notice:
 
@@ -620,7 +627,8 @@ A private Telegram test group demonstrates:
 5. Reposting either unchanged wrapper message produces no second replacement;
    changing the accompanying text produces a new canonical action.
 6. A link-only post with an explicitly disabled preview keeps the original and
-   receives a metadata-only reply when metadata is available; otherwise it is
+   receives a reply naming the sender, URL, and metadata when metadata is
+   available; otherwise it is
    removed with the no-metadata notice, and an unchanged repost is silent.
 7. A restart preserves newcomer age, canonical suppression, and outbox state.
 8. Removing delete permission produces a visible operator error and no duplicate

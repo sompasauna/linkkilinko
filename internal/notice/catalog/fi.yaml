@@ -19,5 +19,8 @@ preview.missing: |-
   Käyttäjä {sender} lähetti linkin ilman esikatselutietoja, joten viesti poistettiin. Voit lähettää linkin uudelleen, mutta kerro samalla mitä sen takaa löytyy.
 
 # Link-only post with previews explicitly disabled and useful metadata found.
+# SPEC.md "Link-only Preview Policy". {metadata} carries each URL followed by
+# its metadata, so the reply stands alone if the sender deletes the original.
 preview.enriched: |-
+  Käyttäjä {sender} lähetti:
   {metadata}
